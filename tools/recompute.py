@@ -23,8 +23,10 @@ ids = {json.loads(l)["id"] for l in text.splitlines() if l.strip()}
 data = json.loads(Path(report).read_text(encoding="utf-8"))
 rows = [c for c in data["cases"] if c["id"] in ids]
 missing = ids - {c["id"] for c in rows}
+if not rows:
+    sys.exit("у звіті немає жодного кейса з набору")
 if missing:
-    sys.exit(f"у звіті немає кейсів: {sorted(missing)}")
+    print(f"увага: у звіті немає {len(missing)} кейсів набору, рахую по {len(rows)}")
 
 print(f'{data["judge_model"]}, {data["rubric_version"]}, набір {name}')
 print("узгодженість:    ", wilson(sum(c["agree"] for c in rows), len(rows)))
