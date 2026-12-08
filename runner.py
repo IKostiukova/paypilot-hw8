@@ -20,7 +20,7 @@ from loader import load, set_hash, summarise
 
 SETS_DIR = HERE / "sets"
 REPORTS_DIR = HERE / "reports"
-RUBRIC_VERSION = os.environ.get("RUBRIC_VERSION", "rubric.v1")
+RUBRIC_VERSION = os.environ.get("RUBRIC_VERSION", "rubric.v2")
 JUDGE_MODEL = os.environ.get("JUDGE_MODEL") or "not-used"
 SUMMARIZE_SPAN = "agent.summarize"
 RUN_STAMP = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
