@@ -120,8 +120,13 @@ def _apply(name: str, p: dict, case: dict, answer: str, tree: dict,
         hits = [A.level3_contains(r["answer"], expected).passed for r in results]
         return A.level6_k_of_n(hits, p.get("k", 4))
     if name == "judge":
-        return A.level7_judge(answer, p.get("rubric", ""),
-                              case.get("input", ""), _judge)
+        # суворе правило: суддя оцінює відповідь КОЖНОГО з runs, один FAIL валить кейс
+        verdicts = [A.level7_judge(r["answer"], p.get("rubric", ""),
+                                   case.get("input", ""), _judge) for r in results]
+        bad = [v for v in verdicts if not v.passed]
+        v = bad[0] if bad else verdicts[-1]
+        v.detail = f"{len(bad)}/{len(verdicts)} runs failed; {v.detail}"
+        return v
     return A.Verdict(False, 0, name, f"no handler for assertion {name!r}")
 
 
@@ -362,7 +367,7 @@ def run_case(case: dict) -> dict:
         "gate": meta.get("gate", "daily"),
         "runs": runs,
         "verdict": verdict.as_dict(),
-        "answers": [r["answer"][:400] for r in results],
+        "answers": [r["answer"] if meta["assertion"] == "judge" else r["answer"][:400] for r in results],
         "latency_ms": results[-1]["latency_ms"] if results else 0,
         "tokens": sum((r["usage"] or {}).get("input_tokens", 0)
                       + (r["usage"] or {}).get("output_tokens", 0)
