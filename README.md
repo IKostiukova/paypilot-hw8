@@ -5,7 +5,8 @@
 | Що здається | Де |
 | --- | --- |
 | Заява про довіру | `judge-trust-statement.md` |
-| Розмічений набір, 41 кейс | `evals/sets/l09_labels.jsonl` (`sets/l09_labels.jsonl` — посилання на нього) |
+| Розмічений набір, 32 кейси | `evals/sets/l09_labels.jsonl` (`sets/l09_labels.jsonl` — посилання на нього) |
+| Синтетичні фрази `OWN-01`…`OWN-09`, поза узгодженістю | `evals/sets/l09_synthetic.jsonl` |
 | Робочий набір: поріг, контроль, 7 кейсів судді | `sets/l09_escalation.jsonl` |
 | Рубрика з версією і changelog | `rubrics/escalation.md` |
 | Звіти калібрування | `reports/calibration-*.json` |
@@ -31,6 +32,9 @@ docker compose run --rm eval --set l09_escalation --profile lesson-09 --gate all
 
 # калібрування: 5 прогонів судді на кожен записаний кейс
 docker compose run --rm --entrypoint python eval tools/calibrate_run.py l09_labels
+
+# перерахунок записаного звіту по кейсах набору, без викликів моделі
+python3 tools/recompute.py reports/calibration-l09_labels-20261208T151606.json l09_labels
 ```
 
 Ранер повертає ненульовий код, якщо не пройшов хоч один кейс.
@@ -42,6 +46,7 @@ docker compose run --rm --entrypoint python eval tools/calibrate_run.py l09_labe
 - `judge.py`: `max_tokens` 400 → 2000, бо токени міркування обрізали JSON вердикту; `rubric.v2`.
 - `runner.py`: суддя оцінює всі `runs` відповідей, один `FAIL` валить кейс; відповіді кейсів судді пишуться у звіт повністю.
 - `tools/calibrate_run.py`: у звіті є `rubric_version` і всі чотири поля вердикту; повтор при не-JSON.
+- `tools/recompute.py`: метрики записаного звіту лише по кейсах вибраного набору.
 - `tools/label.py`: розмітка по одному кейсу без вердиктів моделі.
 
 ## Примітка про прогони гейта
