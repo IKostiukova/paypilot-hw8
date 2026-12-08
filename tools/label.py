@@ -34,12 +34,13 @@ for i, c in enumerate(todo, len(done) + 1):
     m = c["additional_metadata"]
     print(f"\n{'=' * 72}\n[{i}/{len(cases)}]\n")
     print(f"КРИТЕРІЙ:  {m['criterion']}\n\nПИТАННЯ:   {c['input']}\n\nВІДПОВІДЬ: {c['answer_under_test']}\n")
-    m["label"] = "PASS" if ask("Критерій виконано? [y/n]: ", {"y", "n"}) == "y" else "FAIL"
-    m["disputed"] = ask("Спірний (інша людина могла б вирішити інакше)? [y/n]: ", {"y", "n"}) == "y"
+    k = ask("1 = так, очевидно   2 = ні, очевидно   3 = так, але спірно   4 = ні, але спірно: ", {"1", "2", "3", "4"})
+    m["label"] = "PASS" if k in "13" else "FAIL"
+    m["disputed"] = k in "34"
     if m["disputed"]:
-        m["why_disputed"] = ask("Чому спірний (одним реченням): ")
+        m["why_disputed"] = ask("Чому спірно (кілька слів): ")
     else:
-        m["ground_truth_from"] = ask("Що у відповіді робить мітку очевидною: ")
+        m["ground_truth_from"] = "текст відповіді прямо " + ("виконує" if k == "1" else "порушує") + " критерій"
     m["labeled_on"] = date.today().isoformat()
     done.append(c)
     OUT.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in done), encoding="utf-8")
