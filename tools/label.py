@@ -24,7 +24,7 @@ def ask(prompt, allowed=None):
             return v
 
 
-cases = [c for n in ("l09_labels.lab", "l09_lab_pool") for c in read(ROOT / "sets" / f"{n}.jsonl")]
+cases = [c for n in ("l09_labels.lab", "l09_lab_pool", "l09_agent_pool") for c in read(ROOT / "sets" / f"{n}.jsonl")]
 done = read(OUT)
 seen = {c["id"] for c in done}
 todo = [c for c in cases if c["id"] not in seen]
