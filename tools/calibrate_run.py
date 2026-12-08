@@ -49,14 +49,22 @@ def main():
     rows = []
     for c in cases:
         m = c["additional_metadata"]
-        vs, quotes = [], []
+        vs, quotes, raw = [], [], []
         for _ in range(runs):
-            r = judge(c["input"], c["answer_under_test"], m["rubric"], model, temp)
+            for attempt in range(3):  # суддя зрідка повертає не-JSON
+                try:
+                    r = judge(c["input"], c["answer_under_test"], m["rubric"], model, temp)
+                    break
+                except ValueError:
+                    if attempt == 2:
+                        raise
+            raw.append({k: r[k] for k in ("verdict", "trigger", "evidence_turn", "quote")})
             vs.append(r["verdict"]); quotes.append(r["quote"])
         major = Counter(vs).most_common(1)[0][0]
         rows.append({"id": c["id"], "label": m["label"], "disputed": bool(m.get("disputed")),
                      "verdicts": vs, "majority": major, "stable": len(set(vs)) == 1,
-                     "agree": major == m["label"], "quote_sample": quotes[0]})
+                     "agree": major == m["label"], "quote_sample": quotes[0], "rubric_version": m.get("rubric_version"),
+                     "runs_raw": raw})
         print(f'{c["id"]:<8} мітка {m["label"]:<4} вердикти {"".join(v[0] for v in vs)}'
               f'  більшість {major:<4} {"збіг" if major == m["label"] else "РОЗБІГ"}'
               f'{"" if len(set(vs)) == 1 else "  (нестабільний)"}')
@@ -75,7 +83,8 @@ def main():
         print(f"  {g:<16} збіглося {k} з {t}")
 
     out = {"set": name, "set_hash": hashlib.sha256(path.read_bytes()).hexdigest()[:12],
-           "judge_model": model, "temperature": temp, "runs": runs,
+           "judge_model": model, "temperature": temp,
+           "rubric_version": "+".join(sorted({r["rubric_version"] for r in rows})), "runs": runs,
            "ran_at": datetime.now(timezone.utc).isoformat(),
            "self_consistency": [stable, n], "agreement": [agree, n],
            "agreement_wilson": [round(lo, 3), round(hi, 3)], "cases": rows}
